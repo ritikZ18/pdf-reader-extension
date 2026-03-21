@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { useSessionStore } from "@/lib/store/session";
+import { useSessionStore, getDarkModeFilter } from "@/lib/store/session";
 import { loadPDFDocument, renderPageToCanvas, PDFDocumentProxy } from "@/lib/pdf-helpers";
 
 interface PageCanvasProps {
@@ -18,16 +18,27 @@ export default function PageCanvas({
     showPageNumber = true,
 }: PageCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const { rawBuffer, selectedPreset } = useSessionStore();
+    const { rawBuffer, selectedPreset, pdfDarkMode, darkBrightness, darkContrast, darkSepia } = useSessionStore();
     const [isRendering, setIsRendering] = useState(true);
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
+    const renderTaskRef = useRef<any>(null);
 
     useEffect(() => {
-        let cancelled = false;
+        let isCancelled = false;
 
         async function render() {
             if (!rawBuffer || !canvasRef.current) return;
+
+            // Cancel any existing render task on this canvas before starting a new one
+            if (renderTaskRef.current) {
+                try {
+                    renderTaskRef.current.cancel();
+                } catch (e) {
+                    // Ignore cancellation errors
+                }
+                renderTaskRef.current = null;
+            }
 
             setIsRendering(true);
             try {
@@ -35,36 +46,68 @@ export default function PageCanvas({
                     pdfDocRef.current = await loadPDFDocument(rawBuffer);
                 }
 
-                if (cancelled) return;
+                if (isCancelled) return;
 
-                const dims = await renderPageToCanvas(
+                const { renderTask, dimensions: dims } = await renderPageToCanvas(
                     pdfDocRef.current,
                     pageNumber,
                     canvasRef.current,
                     zoom
                 );
+
+                renderTaskRef.current = renderTask;
                 setDimensions(dims);
-            } catch (err) {
-                console.error("Failed to render page:", err);
-            } finally {
-                if (!cancelled) setIsRendering(false);
+
+                // Wait for the render task to complete
+                await renderTask.promise;
+
+                if (!isCancelled) {
+                    setIsRendering(false);
+                    renderTaskRef.current = null;
+                }
+            } catch (err: any) {
+                // PDF.js throws a RenderingCancelledException which we should ignore
+                if (err.name !== "RenderingCancelledException") {
+                    console.error("Failed to render page:", err);
+                }
             }
         }
 
         render();
 
         return () => {
-            cancelled = true;
+            isCancelled = true;
+            if (renderTaskRef.current) {
+                try {
+                    renderTaskRef.current.cancel();
+                } catch (e) {
+                    // Ignore
+                }
+            }
         };
-    }, [rawBuffer, pageNumber, zoom]);
+    }, [
+        rawBuffer,
+        pageNumber,
+        zoom,
+        selectedPreset,
+        pdfDarkMode,
+        darkBrightness,
+        darkContrast,
+        darkSepia
+    ]);
+
+    // Combined filter logic
+    const finalFilter = pdfDarkMode
+        ? `${getDarkModeFilter(darkBrightness, darkContrast, darkSepia)} ${selectedPreset.cssFilter}`
+        : selectedPreset.cssFilter;
 
     return (
         <div
-            className={`relative ${className}`}
+            className={`relative inline-block transition-all duration-300 ${className}`}
             style={{
-                filter: selectedPreset.cssFilter,
-                width: dimensions.width || "auto",
-                height: dimensions.height || "auto",
+                filter: finalFilter,
+                width: dimensions ? `${dimensions.width}px` : "auto",
+                height: dimensions ? `${dimensions.height}px` : "auto",
             }}
         >
             {isRendering && (
@@ -100,6 +143,7 @@ export default function PageCanvas({
                         letterSpacing: "0.05em",
                         pointerEvents: "none",
                         userSelect: "none",
+                        zIndex: 10,
                     }}
                 >
                     {pageNumber}

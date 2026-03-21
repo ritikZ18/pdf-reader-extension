@@ -5,15 +5,19 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-    ZoomIn,
-    ZoomOut,
-    BookOpen,
-    FileText,
-    Palette,
-    Download,
-    Upload,
     ChevronLeft,
     ChevronRight,
+    ZoomIn,
+    ZoomOut,
+    Layout,
+    BookOpen,
+    Palette,
+    Download,
+    Menu,
+    Sun,
+    Moon,
+    Upload,
+    FileText,
 } from "lucide-react";
 import { useSessionStore } from "@/lib/store/session";
 
@@ -31,8 +35,12 @@ export default function Toolbar() {
         nextPage,
         prevPage,
         setCurrentPage,
+        isColorPickerOpen,
         setColorPickerOpen,
-        setDownloadModalOpen,
+        pdfDarkMode,
+        setPdfDarkMode,
+        isSidebarOpen,
+        setSidebarOpen,
         reset,
     } = useSessionStore();
 
@@ -53,74 +61,57 @@ export default function Toolbar() {
         router.push("/");
     };
 
-    const handleModeToggle = () => {
-        if (viewMode === "single") {
-            // Check if we're on mobile
-            if (typeof window !== "undefined" && window.innerWidth < 768) {
-                // Show toast for mobile
-                const toast = document.createElement("div");
-                toast.className = "toast";
-                toast.textContent = "Book mode is best on larger screens";
-                document.body.appendChild(toast);
-                setTimeout(() => toast.remove(), 3000);
-                return;
-            }
-            setViewMode("book");
-        } else {
-            setViewMode("single");
-        }
-    };
-
     // Sync page input when currentPage changes
-    if (pageInput !== String(currentPage) && document.activeElement?.tagName !== "INPUT") {
+    if (pageInput !== String(currentPage) && typeof document !== "undefined" && document.activeElement?.tagName !== "INPUT") {
         setPageInput(String(currentPage));
     }
 
     return (
         <motion.header
-            className="sticky top-0 z-40 flex items-center justify-between px-4 py-2.5 border-b"
+            className="sticky top-0 z-50 flex items-center justify-between px-4 py-2.5 border-b"
             style={{
                 background: "var(--bg-toolbar)",
-                borderColor: "var(--border-subtle)",
+                borderColor: "var(--border-subtle)"
             }}
             initial={{ y: -60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
         >
-            {/* Left: Logo + Upload */}
-            <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
+            {/* Left: Sidebar + Logo + New */}
+            <div className="flex items-center gap-2">
+                <button
+                    onClick={() => setSidebarOpen(!isSidebarOpen)}
+                    className={`p-2 rounded-lg transition-colors ${isSidebarOpen
+                        ? "bg-amber-500 text-white"
+                        : "hover:bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                        }`}
+                    aria-label="Toggle Sidebar"
+                    title="Toggle Sidebar"
+                >
+                    <Menu size={20} />
+                </button>
+                <div className="flex items-center gap-2 ml-1">
                     <Image src="/logo.png" alt="Zero-PDF" width={28} height={28} />
-                    <span
-                        className="text-sm font-bold hidden sm:inline"
-                        style={{
-                            background: "linear-gradient(135deg, #F59E0B, #F97316)",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent",
-                        }}
-                    >
-                        Zero-PDF
-                    </span>
+                    <span className="text-sm font-bold hidden sm:inline text-white">Zero-PDF</span>
                 </div>
                 <button
                     onClick={handleNewUpload}
-                    className="interactive p-2 rounded-lg hover:bg-[var(--bg-surface)]"
+                    className="p-2 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors"
                     title="Upload new PDF"
                 >
-                    <Upload size={18} className="text-[var(--text-secondary)]" />
+                    <Upload size={18} />
                 </button>
             </div>
 
-            {/* Center: Navigation + Zoom + Mode */}
+            {/* Center: Navigation & Zoom */}
             <div className="flex items-center gap-1 sm:gap-3">
-                {/* Page nav */}
                 <button
                     onClick={prevPage}
-                    className="interactive p-1.5 rounded-lg hover:bg-[var(--bg-surface)]"
+                    className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] disabled:opacity-30"
                     disabled={currentPage <= 1}
                     aria-label="Previous page"
                 >
-                    <ChevronLeft size={18} className={currentPage <= 1 ? "text-[var(--text-muted)]" : ""} />
+                    <ChevronLeft size={18} />
                 </button>
 
                 <form onSubmit={handlePageSubmit} className="flex items-center gap-1.5">
@@ -128,72 +119,49 @@ export default function Toolbar() {
                         type="text"
                         value={pageInput}
                         onChange={(e) => setPageInput(e.target.value)}
-                        onBlur={() => setPageInput(String(currentPage))}
-                        className="w-12 text-center text-sm bg-[var(--bg-surface)] rounded-lg px-2 py-1 border border-[var(--border-subtle)] outline-none focus:border-[var(--accent-amber)]"
+                        className="w-12 text-center text-sm bg-[var(--bg-surface)] rounded-lg px-2 py-1 border border-[var(--border-subtle)] outline-none focus:border-amber-500 text-white"
+                        aria-label="Current page"
                     />
-                    <span className="text-xs text-[var(--text-muted)]">
-                        of {totalPages}
-                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">of {totalPages}</span>
                 </form>
 
                 <button
                     onClick={nextPage}
-                    className="interactive p-1.5 rounded-lg hover:bg-[var(--bg-surface)]"
+                    className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] disabled:opacity-30"
                     disabled={currentPage >= totalPages}
                     aria-label="Next page"
                 >
-                    <ChevronRight size={18} className={currentPage >= totalPages ? "text-[var(--text-muted)]" : ""} />
+                    <ChevronRight size={18} />
                 </button>
 
-                {/* Divider */}
                 <div className="w-px h-5 bg-[var(--border-subtle)] mx-1 hidden sm:block" />
 
-                {/* Zoom */}
                 <div className="hidden sm:flex items-center gap-1">
-                    <button
-                        onClick={zoomOut}
-                        className="interactive p-1.5 rounded-lg hover:bg-[var(--bg-surface)]"
-                        disabled={zoom <= 25}
-                        aria-label="Zoom out"
-                    >
+                    <button onClick={zoomOut} className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)]" disabled={zoom <= 25}>
                         <ZoomOut size={16} />
                     </button>
-                    <button
-                        onClick={() => setZoom(100)}
-                        className="interactive text-xs px-2 py-1 rounded-lg hover:bg-[var(--bg-surface)] min-w-[3rem] text-center"
-                    >
+                    <button onClick={() => setZoom(100)} className="text-xs px-2 py-1 rounded-lg hover:bg-[var(--bg-surface)] min-w-[3rem] text-center font-medium">
                         {zoom}%
                     </button>
-                    <button
-                        onClick={zoomIn}
-                        className="interactive p-1.5 rounded-lg hover:bg-[var(--bg-surface)]"
-                        disabled={zoom >= 400}
-                        aria-label="Zoom in"
-                    >
+                    <button onClick={zoomIn} className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)]" disabled={zoom >= 400}>
                         <ZoomIn size={16} />
                     </button>
                 </div>
 
-                {/* Divider */}
                 <div className="w-px h-5 bg-[var(--border-subtle)] mx-1 hidden sm:block" />
 
-                {/* Mode Toggle */}
                 <div className="hidden sm:flex items-center bg-[var(--bg-surface)] rounded-lg p-0.5">
                     <button
                         onClick={() => setViewMode("single")}
-                        className={`interactive p-1.5 rounded-md text-xs flex items-center gap-1 ${viewMode === "single"
-                                ? "bg-[var(--bg-toolbar)] text-white"
-                                : "text-[var(--text-muted)]"
+                        className={`p-1.5 rounded-md text-xs flex items-center gap-1 transition-all ${viewMode === "single" ? "bg-white/10 text-white shadow-sm" : "text-[var(--text-muted)] hover:text-white"
                             }`}
                     >
                         <FileText size={14} />
                         <span className="hidden lg:inline">Single</span>
                     </button>
                     <button
-                        onClick={handleModeToggle}
-                        className={`interactive p-1.5 rounded-md text-xs flex items-center gap-1 ${viewMode === "book"
-                                ? "bg-[var(--bg-toolbar)] text-white"
-                                : "text-[var(--text-muted)]"
+                        onClick={() => setViewMode("book")}
+                        className={`p-1.5 rounded-md text-xs flex items-center gap-1 transition-all ${viewMode === "book" ? "bg-white/10 text-white shadow-sm" : "text-[var(--text-muted)] hover:text-white"
                             }`}
                     >
                         <BookOpen size={14} />
@@ -202,21 +170,39 @@ export default function Toolbar() {
                 </div>
             </div>
 
-            {/* Right: Color + Download */}
-            <div className="flex items-center gap-1">
+            {/* Right: Mode Toggles & Download */}
+            <div className="flex items-center gap-1.5">
+                {/* Dark Mode Toggle */}
+                <button
+                    onClick={() => setPdfDarkMode(!pdfDarkMode)}
+                    className={`p-2 rounded-lg transition-all ${pdfDarkMode
+                        ? "bg-amber-500/10 text-amber-500 shadow-[0_0_0_2px_var(--accent-amber)]"
+                        : "hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-60 hover:opacity-100"
+                        }`}
+                    title="Toggle dark mode"
+                    aria-label="Toggle dark mode"
+                >
+                    {pdfDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+                </button>
+
                 <button
                     onClick={() => setColorPickerOpen(true)}
-                    className="interactive p-2 rounded-lg hover:bg-[var(--bg-surface)]"
-                    title="Change color theme"
+                    className={`p-2 rounded-lg transition-colors ${isColorPickerOpen
+                        ? "bg-amber-500 text-white"
+                        : "hover:bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                        }`}
+                    title="Color Tints"
+                    aria-label="Color Tints"
                 >
-                    <Palette size={18} className="text-[var(--text-secondary)]" />
+                    <Palette size={18} />
                 </button>
+
                 <button
-                    onClick={() => setDownloadModalOpen(true)}
-                    className="interactive p-2 rounded-lg hover:bg-[var(--bg-surface)]"
-                    title="Download PDF"
+                    onClick={() => useSessionStore.getState().setDownloadModalOpen(true)}
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--text-secondary)] hover:text-white transition-colors border border-white/5"
+                    title="Download options"
                 >
-                    <Download size={18} className="text-[var(--text-secondary)]" />
+                    <Download size={18} />
                 </button>
             </div>
         </motion.header>

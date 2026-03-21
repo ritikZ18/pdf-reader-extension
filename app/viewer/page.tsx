@@ -7,6 +7,9 @@ import { useSessionStore } from "@/lib/store/session";
 import Toolbar from "@/components/viewer/Toolbar";
 import ColorPickerModal from "@/components/modals/ColorPickerModal";
 import DownloadModal from "@/components/modals/DownloadModal";
+import Sidebar from "@/components/viewer/Sidebar";
+import DarkModePanel from "@/components/viewer/DarkModePanel";
+import { AnimatePresence } from "framer-motion";
 
 // Dynamic imports for code splitting
 const SinglePageView = dynamic(
@@ -64,7 +67,14 @@ export default function ViewerPage() {
 
     return (
         <div className="flex flex-col min-h-screen">
+            {/* Sidebar */}
+            <Sidebar />
+
             <Toolbar />
+
+            <AnimatePresence>
+                <DarkModePanel />
+            </AnimatePresence>
 
             <main className="flex-1 flex flex-col" style={{ background: "var(--bg-primary)" }}>
                 {viewMode === "single" ? <SinglePageView /> : <BookModeView />}

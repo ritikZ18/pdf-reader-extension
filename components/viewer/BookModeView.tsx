@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useCallback, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PageCanvas from "./PageCanvas";
 import { useSessionStore } from "@/lib/store/session";
@@ -12,7 +11,6 @@ export default function BookModeView() {
     const [isFlipping, setIsFlipping] = useState(false);
     const [flipPhase, setFlipPhase] = useState<"idle" | "lifting" | "landing">("idle");
     const [flipDirection, setFlipDirection] = useState<"forward" | "backward">("forward");
-    const [pendingPage, setPendingPage] = useState<number | null>(null);
     const flipTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Ensure current page is odd (left page of spread)
@@ -49,9 +47,8 @@ export default function BookModeView() {
         if (isFlipping) return;
         setFlipDirection(direction);
         setIsFlipping(true);
-        setPendingPage(targetPage);
 
-        // Phase 1: lift the page (rotate halfway)
+        // Phase 1: lift the page (rotate halfway) - made faster (200ms)
         setFlipPhase("lifting");
 
         flipTimeout.current = setTimeout(() => {
@@ -60,12 +57,11 @@ export default function BookModeView() {
             setFlipPhase("landing");
 
             flipTimeout.current = setTimeout(() => {
-                // Phase 2 complete: settle
+                // Phase 2 complete: settle - made faster (200ms)
                 setFlipPhase("idle");
                 setIsFlipping(false);
-                setPendingPage(null);
-            }, 300);
-        }, 300);
+            }, 200);
+        }, 200);
     };
 
     const handleNext = () => {
@@ -78,7 +74,7 @@ export default function BookModeView() {
         doFlip(leftPage - 2, "backward");
     };
 
-    // Compute flip styles for the right page (forward) or left page (backward)
+    // Compute flip styles
     const getFlipStyle = (side: "left" | "right") => {
         if (flipPhase === "idle") return {};
 
@@ -88,7 +84,7 @@ export default function BookModeView() {
                     flipPhase === "lifting"
                         ? "rotateY(-90deg)"
                         : "rotateY(0deg)",
-                transition: "transform 300ms ease-in-out",
+                transition: "transform 200ms ease-in-out",
                 transformOrigin: "left center",
             };
         }
@@ -99,7 +95,7 @@ export default function BookModeView() {
                     flipPhase === "lifting"
                         ? "rotateY(90deg)"
                         : "rotateY(0deg)",
-                transition: "transform 300ms ease-in-out",
+                transition: "transform 200ms ease-in-out",
                 transformOrigin: "right center",
             };
         }
@@ -127,13 +123,15 @@ export default function BookModeView() {
                 className="flex items-stretch gap-0 relative"
                 style={{ perspective: "1200px" }}
             >
-                {/* Spine shadow */}
-                <div
-                    className="absolute left-1/2 top-0 bottom-0 w-px z-10"
-                    style={{
-                        boxShadow: "0 0 20px 8px rgba(0,0,0,0.4)",
-                    }}
-                />
+                {/* Spine shadow - Only show if there's a spread */}
+                {rightPage <= totalPages && (
+                    <div
+                        className="absolute left-1/2 top-0 bottom-0 w-px z-10"
+                        style={{
+                            boxShadow: "0 0 20px 8px rgba(0,0,0,0.4)",
+                        }}
+                    />
+                )}
 
                 {/* Left page */}
                 <div style={{ ...getFlipStyle("left"), perspective: "1200px" }}>

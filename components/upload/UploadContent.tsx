@@ -68,7 +68,7 @@ export default function UploadContent() {
                 <DropZone onFileAccepted={handleFileAccepted} isLoading={isLoading} />
 
                 {/* Footer */}
-                <footer className="py-4 text-center text-xs text-[var(--text-muted)]">
+                <footer className="py-4 text-center text-xs text-[var(--text-muted)] text-white">
                     Your files never leave your browser. Zero storage. Zero tracking.
                 </footer>
             </div>

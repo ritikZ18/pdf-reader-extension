@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ChromaRead
 
-## Getting Started
+A lightweight, browser-based PDF reader with eye-comfort color themes, book mode, and zero data retention.
 
-First, run the development server:
+## Features
 
-```bash
+- Upload any PDF — no file size limit
+- Six research-backed eye-comfort tints that reduce blue light
+- Custom tint color picker with brightness and intensity controls
+- Dark mode for the PDF canvas with contrast and brightness tuning
+- Book mode — two-page spread with page-turn animation
+- Download your PDF with tint baked in, book layout, or both
+- No account required. No files stored. No tracking.
+
+## Tech stack
+
+Next.js 15 · TypeScript · Tailwind CSS v4 · PDF.js (pdfjs-dist) · MuPDF WASM (mupdf npm) · Framer Motion · Zustand
+
+## Getting started
+
+git clone <repo-url>
+cd chromaread
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `ALLOWED_ORIGIN`: Optional. Default: `*`. Used in the API service to restrict CORS access to specific frontend URLs.
+- `NEXT_PUBLIC_API_URL`: Optional. Default: `""`. URL of the external API service used for heavy PDF processing (fallback for large files).
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+Frontend: deploy to Vercel via GitHub integration. The Next.js app requires COOP/COEP headers for WASM — these are set in next.config.ts and work on Vercel automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+API service (/api/process-download): this is a stateless Docker container. Deploy it to Railway or Fly.io. Set ALLOWED_ORIGIN to your frontend URL. No disk or database needed — all processing is in-memory.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## License
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

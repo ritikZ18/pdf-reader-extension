@@ -1,22 +1,34 @@
-import * as pdfjsLib from "pdfjs-dist";
+/**
+ * PDF.js Helper Functions
+ * 
+ * This file contains utilities for loading and rendering PDFs.
+ * It uses dynamic imports for pdfjs-dist to prevent SSR (Server-Side Rendering) 
+ * errors like "ReferenceError: DOMMatrix is not defined".
+ */
 
-// Configure PDF.js worker — serve locally to avoid COOP/COEP cross-origin blocks
-if (typeof window !== "undefined") {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+export type PDFDocumentProxy = any; // We'll cast to the real type inside functions
+
+async function getPdfjs() {
+    if (typeof window === "undefined") return null;
+    const pdfjs = await import("pdfjs-dist");
+    // Configure worker
+    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    return pdfjs;
 }
-
-export type PDFDocumentProxy = pdfjsLib.PDFDocumentProxy;
 
 /**
  * Load a PDF document from an ArrayBuffer
  */
 export async function loadPDFDocument(
     buffer: ArrayBuffer
-): Promise<pdfjsLib.PDFDocumentProxy> {
+): Promise<any> {
+    const pdfjs = await getPdfjs();
+    if (!pdfjs) return null;
+
     // Clone the buffer — PDF.js detaches/transfers the original,
     // making it unusable for subsequent reads from Zustand store
     const copy = buffer.slice(0);
-    const loadingTask = pdfjsLib.getDocument({
+    const loadingTask = pdfjs.getDocument({
         data: new Uint8Array(copy),
         cMapUrl: "/cmaps/",
         cMapPacked: true,
@@ -29,7 +41,7 @@ export async function loadPDFDocument(
  * Render a PDF page to a canvas and return it as a data URL thumbnail
  */
 export async function renderPageThumbnail(
-    pdfDoc: pdfjsLib.PDFDocumentProxy,
+    pdfDoc: any,
     pageNum: number,
     maxWidth: number = 400
 ): Promise<string> {
@@ -56,13 +68,14 @@ export async function renderPageThumbnail(
 
 /**
  * Render a PDF page to a canvas element at a given zoom level
+ * Returns the RenderTask and dimensions
  */
 export async function renderPageToCanvas(
-    pdfDoc: pdfjsLib.PDFDocumentProxy,
+    pdfDoc: any,
     pageNum: number,
     canvas: HTMLCanvasElement,
     zoom: number = 100
-): Promise<{ width: number; height: number }> {
+): Promise<{ renderTask: any; dimensions: { width: number; height: number } }> {
     const page = await pdfDoc.getPage(pageNum);
     const dpr = window.devicePixelRatio || 1;
     const scale = (zoom / 100) * dpr;
@@ -76,14 +89,17 @@ export async function renderPageToCanvas(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Could not get 2D context");
 
-    await page.render({
+    const renderTask = page.render({
         canvasContext: ctx,
         viewport,
         canvas: canvas,
-    }).promise;
+    });
 
     return {
-        width: viewport.width / dpr,
-        height: viewport.height / dpr,
+        renderTask,
+        dimensions: {
+            width: viewport.width / dpr,
+            height: viewport.height / dpr,
+        },
     };
 }

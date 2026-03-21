@@ -5,6 +5,7 @@ export interface ColorPreset {
     hexTint: string;
     description: string;
     tintOpacity: number; // for color baking (0.0 - 1.0)
+    isCustom?: boolean;
 }
 
 export const COLOR_PRESETS: ColorPreset[] = [
@@ -53,8 +54,17 @@ export const COLOR_PRESETS: ColorPreset[] = [
         name: "Blush",
         cssFilter: "sepia(20%) hue-rotate(320deg) brightness(108%)",
         hexTint: "#FFF0F0",
-        description: "Gentle rose tint, easy on sensitive eyes",
-        tintOpacity: 0.2,
+        description: "Classic reading experience",
+        tintOpacity: 0.15,
+    },
+    {
+        id: "custom",
+        name: "Custom",
+        description: "Pick your own tint color and tune the intensity",
+        cssFilter: "",
+        hexTint: "#FFFFFF",
+        tintOpacity: 0.3,
+        isCustom: true,
     },
 ];
 
