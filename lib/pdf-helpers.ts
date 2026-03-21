@@ -30,8 +30,9 @@ export async function loadPDFDocument(
     const copy = buffer.slice(0);
     const loadingTask = pdfjs.getDocument({
         data: new Uint8Array(copy),
-        cMapUrl: "/cmaps/",
+        cMapUrl: "https://unpkg.com/pdfjs-dist@5.5.207/cmaps/",
         cMapPacked: true,
+        standardFontDataUrl: "https://unpkg.com/pdfjs-dist@5.5.207/standard_fonts/",
     });
     return await loadingTask.promise;
 }

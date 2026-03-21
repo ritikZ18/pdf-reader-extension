@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { useSessionStore, getDarkModeFilter } from "@/lib/store/session";
+import { useSessionStore } from "@/lib/store/session";
 import { loadPDFDocument, renderPageToCanvas, PDFDocumentProxy } from "@/lib/pdf-helpers";
 
 interface PageCanvasProps {
@@ -18,7 +18,7 @@ export default function PageCanvas({
     showPageNumber = true,
 }: PageCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const { rawBuffer, selectedPreset, pdfDarkMode, darkBrightness, darkContrast, darkSepia } = useSessionStore();
+    const { rawBuffer, selectedPreset } = useSessionStore();
     const [isRendering, setIsRendering] = useState(true);
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
@@ -89,23 +89,14 @@ export default function PageCanvas({
         rawBuffer,
         pageNumber,
         zoom,
-        selectedPreset,
-        pdfDarkMode,
-        darkBrightness,
-        darkContrast,
-        darkSepia
+        selectedPreset
     ]);
-
-    // Combined filter logic
-    const finalFilter = pdfDarkMode
-        ? `${getDarkModeFilter(darkBrightness, darkContrast, darkSepia)} ${selectedPreset.cssFilter}`
-        : selectedPreset.cssFilter;
 
     return (
         <div
             className={`relative inline-block transition-all duration-300 ${className}`}
             style={{
-                filter: finalFilter,
+                filter: selectedPreset.cssFilter,
                 width: dimensions ? `${dimensions.width}px` : "auto",
                 height: dimensions ? `${dimensions.height}px` : "auto",
             }}

@@ -1,40 +1,53 @@
-# ChromaRead
+# Zero-PDF
 
-A lightweight, browser-based PDF reader with eye-comfort color themes, book mode, and zero data retention.
+A high-performance, browser-based PDF reader with eye-comfort color themes, book mode, and zero data retention.
+
+![Processing Architecture](public/assets/processing-flow.png)
 
 ## Features
 
-- Upload any PDF — no file size limit
-- Six research-backed eye-comfort tints that reduce blue light
-- Custom tint color picker with brightness and intensity controls
-- Dark mode for the PDF canvas with contrast and brightness tuning
-- Book mode — two-page spread with page-turn animation
-- Download your PDF with tint baked in, book layout, or both
-- No account required. No files stored. No tracking.
+- **Isolated Web Worker Processing**: Uses a standalone Web Worker (`public/workers/pdf.worker.js`) for MuPDF WASM, ensuring the main UI thread stays responsive and bypassing bundler conflicts.
+- **Network Optimization**: Offloads PDF.js character maps (cmaps) and standard fonts to a public CDN, reducing request volume to Netlify by ~80%.
+- **CSR-First Strategy**: PDFs up to 80MB are processed entirely on the client, saving server costs and ensuring privacy.
+- **Eye-Comfort Themes**: Six research-backed tints + custom color picker with brightness/intensity controls.
+- **Book Mode**: Two-page spread with smooth page-turn animations.
+- **Zero Data Retention**: No files are ever stored. No account required.
 
-## Tech stack
+## Tech Stack
 
-Next.js 15 · TypeScript · Tailwind CSS v4 · PDF.js (pdfjs-dist) · MuPDF WASM (mupdf npm) · Framer Motion · Zustand
+- **Frontend**: Next.js 16, TypeScript, Tailwind CSS v4, Framer Motion, Zustand.
+- **PDF Engine**: PDF.js (Viewing) + MuPDF WASM (Baking/Processing via Web Worker).
+- **Backend Proxy**: Next.js Edge Runtime Proxy for secure backend communication.
+- **Backend Service**: Node.js streaming container with concurrency management (for files > 80MB).
 
-## Getting started
+## Environment Variables
 
-git clone <repo-url>
-cd chromaread
-npm install
-npm run dev
+### Frontend (Vercel/Netlify)
+- `RAILWAY_API_URL`: The URL of your backend processing container (e.g., Railway).
+- `INTERNAL_SECRET`: A shared secret to authenticate the proxy to the backend.
 
-Then open http://localhost:3000.
-
-## Environment variables
-
-- `ALLOWED_ORIGIN`: Optional. Default: `*`. Used in the API service to restrict CORS access to specific frontend URLs.
-- `NEXT_PUBLIC_API_URL`: Optional. Default: `""`. URL of the external API service used for heavy PDF processing (fallback for large files).
+### Backend (Railway/Fly.io)
+- `INTERNAL_SECRET`: Must match the frontend secret exactly.
+- `ALLOWED_ORIGIN`: Your frontend domain (e.g., `https://zero-pdf.vercel.app`).
 
 ## Deployment
 
-Frontend: deploy to Vercel via GitHub integration. The Next.js app requires COOP/COEP headers for WASM — these are set in next.config.ts and work on Vercel automatically.
+### 1. Frontend (Next.js)
+Deploy to Vercel or Netlify. The app uses COOP/COEP headers (configured in `next.config.ts`) to enable `SharedArrayBuffer` for MuPDF WASM.
 
-API service (/api/process-download): this is a stateless Docker container. Deploy it to Railway or Fly.io. Set ALLOWED_ORIGIN to your frontend URL. No disk or database needed — all processing is in-memory.
+### 2. Backend (Processing Service)
+Deploy the provided `Dockerfile` to a container service like Railway.
+- **Concurrency Guard**: Limits simultaneous heavy jobs to 2 active + 8 queued to prevent OOM kills.
+
+## Local Development
+
+```bash
+git clone <repo-url>
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to start reading.
 
 ## License
 

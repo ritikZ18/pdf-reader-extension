@@ -1,15 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useSessionStore } from "@/lib/store/session";
 import Toolbar from "@/components/viewer/Toolbar";
-import ColorPickerModal from "@/components/modals/ColorPickerModal";
-import DownloadModal from "@/components/modals/DownloadModal";
+// Dynamic imports for UI components that use client-only libraries
+const ColorPickerModal = dynamic(
+    () => import("@/components/modals/ColorPickerModal"),
+    { ssr: false }
+);
+
+const DownloadModal = dynamic(
+    () => import("@/components/modals/DownloadModal"),
+    { ssr: false }
+);
 import Sidebar from "@/components/viewer/Sidebar";
-import DarkModePanel from "@/components/viewer/DarkModePanel";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Minimize } from "lucide-react";
 
 // Dynamic imports for code splitting
 const SinglePageView = dynamic(
@@ -66,17 +74,35 @@ export default function ViewerPage() {
     }
 
     return (
-        <div className="flex flex-col min-h-screen">
-            {/* Sidebar */}
-            <Sidebar />
-
-            <Toolbar />
-
+        <div className="flex flex-col min-h-screen overflow-hidden">
             <AnimatePresence>
-                <DarkModePanel />
+                <motion.div
+                    initial={{ opacity: 0, x: -300 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -300 }}
+                    transition={{ type: "spring", damping: 30, stiffness: 200 }}
+                    className="fixed inset-y-0 left-0 z-50"
+                >
+                    <Sidebar />
+                </motion.div>
             </AnimatePresence>
 
-            <main className="flex-1 flex flex-col" style={{ background: "var(--bg-primary)" }}>
+            <AnimatePresence>
+                <motion.div
+                    initial={{ opacity: 0, y: -100 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -100 }}
+                    transition={{ duration: 0.3 }}
+                    className="fixed top-0 inset-x-0 z-40"
+                >
+                    <Toolbar />
+                </motion.div>
+            </AnimatePresence>
+
+            <main
+                className="flex-1 flex flex-col pt-[60px] grow transition-all duration-700"
+                style={{ background: "var(--bg-primary)" }}
+            >
                 {viewMode === "single" ? <SinglePageView /> : <BookModeView />}
             </main>
 

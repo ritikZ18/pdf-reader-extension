@@ -58,6 +58,14 @@ export const COLOR_PRESETS: ColorPreset[] = [
         tintOpacity: 0.15,
     },
     {
+        id: "dark-mode",
+        name: "Dark Mode",
+        cssFilter: "invert(95%) hue-rotate(180deg) brightness(95%) contrast(90%)",
+        hexTint: "#1A1A1A",
+        description: "Inverted colors for night reading",
+        tintOpacity: 0.8,
+    },
+    {
         id: "custom",
         name: "Custom",
         description: "Pick your own tint color and tune the intensity",

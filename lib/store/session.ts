@@ -34,12 +34,6 @@ interface PDFSession {
     customTintBrightness: number;
     customTintIntensity: number;
 
-    // Dark Mode Settings
-    pdfDarkMode: boolean;
-    darkBrightness: number;
-    darkContrast: number;
-    darkSepia: number;
-
     // Actions
     setFile: (buffer: ArrayBuffer, name: string, pages: number) => void;
     setThumbnail: (thumbnail: string) => void;
@@ -61,12 +55,6 @@ interface PDFSession {
     setCustomTintColor: (hex: string) => void;
     setCustomTintBrightness: (value: number) => void;
     setCustomTintIntensity: (value: number) => void;
-
-    // Dark Mode Setters
-    setPdfDarkMode: (enabled: boolean) => void;
-    setDarkBrightness: (value: number) => void;
-    setDarkContrast: (value: number) => void;
-    setDarkSepia: (value: number) => void;
 
     reset: () => void;
 }
@@ -92,12 +80,6 @@ const initialState = {
     customTintColor: "#FFF3DC",
     customTintBrightness: 105,
     customTintIntensity: 30,
-
-    // Dark Mode Defaults
-    pdfDarkMode: false,
-    darkBrightness: 90,
-    darkContrast: 105,
-    darkSepia: 10,
 };
 
 export const useSessionStore = create<PDFSession>((set, get) => ({
@@ -172,12 +154,6 @@ export const useSessionStore = create<PDFSession>((set, get) => ({
     setCustomTintBrightness: (value) => set({ customTintBrightness: value }),
     setCustomTintIntensity: (value) => set({ customTintIntensity: value }),
 
-    // Dark Mode Actions
-    setPdfDarkMode: (enabled) => set({ pdfDarkMode: enabled }),
-    setDarkBrightness: (value) => set({ darkBrightness: value }),
-    setDarkContrast: (value) => set({ darkContrast: value }),
-    setDarkSepia: (value) => set({ darkSepia: value }),
-
     reset: () => set(initialState),
 }));
 
@@ -215,6 +191,7 @@ export function getCustomCssFilter(
     return `sepia(${sepiaVal}%) hue-rotate(${hueDegrees}deg) saturate(${saturateVal}%) brightness(${brightness}%)`;
 }
 
+// Keeping this but it might not be used if Dark Mode is a static preset
 export function getDarkModeFilter(
     brightness: number,
     contrast: number,

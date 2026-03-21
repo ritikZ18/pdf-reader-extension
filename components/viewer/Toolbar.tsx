@@ -14,10 +14,10 @@ import {
     Palette,
     Download,
     Menu,
-    Sun,
-    Moon,
     Upload,
     FileText,
+    Maximize,
+    Minimize,
 } from "lucide-react";
 import { useSessionStore } from "@/lib/store/session";
 
@@ -37,8 +37,6 @@ export default function Toolbar() {
         setCurrentPage,
         isColorPickerOpen,
         setColorPickerOpen,
-        pdfDarkMode,
-        setPdfDarkMode,
         isSidebarOpen,
         setSidebarOpen,
         reset,
@@ -172,18 +170,6 @@ export default function Toolbar() {
 
             {/* Right: Mode Toggles & Download */}
             <div className="flex items-center gap-1.5">
-                {/* Dark Mode Toggle */}
-                <button
-                    onClick={() => setPdfDarkMode(!pdfDarkMode)}
-                    className={`p-2 rounded-lg transition-all ${pdfDarkMode
-                        ? "bg-amber-500/10 text-amber-500 shadow-[0_0_0_2px_var(--accent-amber)]"
-                        : "hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-60 hover:opacity-100"
-                        }`}
-                    title="Toggle dark mode"
-                    aria-label="Toggle dark mode"
-                >
-                    {pdfDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-                </button>
 
                 <button
                     onClick={() => setColorPickerOpen(true)}

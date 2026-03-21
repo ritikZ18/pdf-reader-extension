@@ -3,8 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
 
-  // Turbopack config (Next.js 16 default bundler)
-  turbopack: {},
+  serverExternalPackages: ["pdfjs-dist"],
 
   // COOP/COEP headers for SharedArrayBuffer (WASM) support
   async headers() {
@@ -24,9 +23,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-
-  // Server external packages that shouldn't be bundled
-  serverExternalPackages: ["pdfjs-dist"],
 };
 
 export default nextConfig;

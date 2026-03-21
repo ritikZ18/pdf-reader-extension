@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, Palette, Sun, Moon, Sparkles } from "lucide-react";
+import { X, Check, Palette, Sparkles } from "lucide-react";
 import { useSessionStore, getCustomCssFilter } from "@/lib/store/session";
 import { COLOR_PRESETS, ColorPreset } from "@/lib/presets";
 import { useState, useMemo } from "react";
@@ -30,10 +30,6 @@ export default function ColorPickerModal({
     } = useSessionStore();
 
     const [localSelected, setLocalSelected] = useState<ColorPreset>(selectedPreset);
-
-    // Filter out the 'custom' preset from the main loop if needed, 
-    // but the spec says "Add a seventh entry...".
-    // I'll just map over COLOR_PRESETS.
 
     const handleConfirm = () => {
         if (localSelected.isCustom) {
@@ -144,8 +140,7 @@ export default function ColorPickerModal({
                                             </div>
                                         )}
                                     </div>
-                                    <span className={`text-sm font-semibold transition-colors ${localSelected.id === preset.id ? "text-amber-500" : "text-white/80"
-                                        }`}>
+                                    <span className={`text-sm font-semibold transition-colors ${localSelected.id === preset.id ? "text-amber-500" : "text-white/80"}`}>
                                         {preset.name}
                                     </span>
                                 </button>
