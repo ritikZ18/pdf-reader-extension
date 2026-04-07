@@ -60,9 +60,9 @@ export const COLOR_PRESETS: ColorPreset[] = [
   {
     id: "dark-mode",
     name: "Dark Mode",
-    cssFilter: "invert(95%) hue-rotate(180deg) brightness(95%) contrast(90%)",
+    cssFilter: "invert(1) hue-rotate(180deg) saturate(65%) brightness(92%) contrast(86%)",
     hexTint: "#1A1A1A",
-    description: "Inverted page colors for night reading.",
+    description: "Softer dark mode with less aggressive image contrast.",
     tintOpacity: 0.8
   }
 ];

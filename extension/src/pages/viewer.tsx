@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AlertCircle, Loader2 } from "lucide-react";
+import AccessibilityPanel from "@/components/AccessibilityPanel";
 import BookModeView from "@/components/BookModeView";
 import DownloadDialog from "@/components/DownloadDialog";
 import Sidebar from "@/components/Sidebar";
@@ -77,6 +78,7 @@ function ViewerApp() {
       </main>
       <ThemeDialog />
       <DownloadDialog />
+      <AccessibilityPanel />
     </div>
   );
 }

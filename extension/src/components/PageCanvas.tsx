@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSessionStore } from "@/store/session";
+import { buildAccessibilityFilter, useSessionStore } from "@/store/session";
 import { loadPDFDocument, PDFDocumentProxy, renderPageToCanvas } from "@/utils/pdf-helpers";
 
 interface PageCanvasProps {
@@ -13,9 +13,13 @@ export default function PageCanvas({ pageNumber, zoom, className = "", showPageN
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
   const renderTaskRef = useRef<any>(null);
-  const { rawBuffer, selectedPreset } = useSessionStore();
+  const { rawBuffer, selectedPreset, accessibilitySettings } = useSessionStore();
   const [isRendering, setIsRendering] = useState(true);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const accessibilityFilter = buildAccessibilityFilter(accessibilitySettings);
+  const pageFilter = [selectedPreset.cssFilter, accessibilityFilter]
+    .filter((filter) => filter && filter !== "none")
+    .join(" ");
 
   useEffect(() => {
     pdfDocRef.current = null;
@@ -67,8 +71,8 @@ export default function PageCanvas({ pageNumber, zoom, className = "", showPageN
 
   return (
     <div
-      className={`page-canvas-wrap ${className}`}
-      style={{ filter: selectedPreset.cssFilter, width: dimensions.width || undefined, height: dimensions.height || undefined }}
+      className={`page-canvas-wrap preset-${selectedPreset.id} ${className}`}
+      style={{ filter: pageFilter || "none", width: dimensions.width || undefined, height: dimensions.height || undefined }}
     >
       {isRendering && <div className="skeleton page-skeleton" style={{ width: dimensions.width || 600, height: dimensions.height || 800 }} />}
       <canvas ref={canvasRef} className="page-canvas" style={{ opacity: isRendering ? 0 : 1 }} />
