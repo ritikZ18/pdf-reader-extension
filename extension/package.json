@@ -1,0 +1,42 @@
+{
+  "name": "zero-pdf-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-PDF Reader browser extension for Chrome and Microsoft Edge.",
+  "scripts": {
+    "build": "node build.js",
+    "build:chrome": "node build.js --target=chrome",
+    "build:edge": "node build.js --target=edge",
+    "build:all": "node build.js --target=all",
+    "dev": "webpack --mode development --watch --env target=chrome",
+    "dev:chrome": "webpack --mode development --watch --env target=chrome",
+    "dev:edge": "webpack --mode development --watch --env target=edge",
+    "clean": "rm -rf dist build",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/workers/pdf.worker.min.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^0.577.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.5.207",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.33",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "archiver": "^7.0.1",
+    "clean-webpack-plugin": "^4.0.0",
+    "copy-webpack-plugin": "^13.0.1",
+    "css-loader": "^7.1.2",
+    "html-webpack-plugin": "^5.6.5",
+    "mini-css-extract-plugin": "^2.9.4",
+    "ts-loader": "^9.5.4",
+    "typescript": "^5.9.3",
+    "webpack": "^5.103.0",
+    "webpack-cli": "^6.0.1"
+  }
+}
