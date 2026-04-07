@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Zero-PDF Reader",
+  "short_name": "Zero-PDF",
+  "version": "1.0.0",
+  "description": "Privacy-first PDF reader with eye-comfort themes and book mode. Files stay on your device.",
+  "action": {
+    "default_title": "Zero-PDF Reader",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage", "activeTab", "scripting"],
+  "web_accessible_resources": [
+    {
+      "resources": ["workers/pdf.worker.min.mjs", "icons/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
